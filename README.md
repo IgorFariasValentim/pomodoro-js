@@ -12,10 +12,11 @@ Um timer Pomodoro simples e funcional criado com **HTML**, **CSS** e **JavaScrip
 ---
 
 ## ✨ Funcionalidades
-- Temporizador de 25 minutos (foco)
-- Botões de **início** e **reset**
+- Modos de **Foco (25m)**, **Pausa Curta (5m)** e **Pausa Longa (15m)**
+- Controles de **Começar**, **Pausar** e **Resetar**
+- Contagem regressiva em tempo real no **título da aba**
+- Alerta sonoro suave via **Web Audio API** + notificação do navegador ao finalizar o ciclo
 - Layout moderno e responsivo
-- Notificação ao fim do tempo (com permissão do navegador)
 
 ---
 
