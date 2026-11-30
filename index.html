@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <title>Pomodoro JS — Timer de Foco</title>
-  <meta name="description" content="Timer Pomodoro simples, leve e responsivo feito com HTML, CSS e JavaScript puro para sessões de foco de 25 minutos." />
+  <meta name="description" content="Timer Pomodoro simples, leve e responsivo feito com HTML, CSS e JavaScript puro para sessões de foco, pausas curtas e pausas longas." />
   <meta name="author" content="Igor Farias Valentim" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://igorfariasvalentim.github.io/pomodoro-js/" />
   <meta property="og:title" content="Pomodoro JS — Timer de Foco" />
-  <meta property="og:description" content="Temporizador Pomodoro de 25 minutos direto no navegador." />
+  <meta property="og:description" content="Temporizador Pomodoro com modos de foco e pausa direto no navegador." />
   <style>
     * {
       box-sizing: border-box;
@@ -25,76 +25,126 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 100vh;
+      min-height: 100vh;
       color: #333;
       text-align: center;
       padding: 20px;
     }
 
     h1 {
-      font-size: 2.5rem;
+      font-size: 2.3rem;
+      margin-bottom: 14px;
+    }
+
+    .modes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
       margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid #b2dfdb;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #00695c;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: #00796b;
+      color: #fff;
+      border-color: #00796b;
     }
 
     #timer {
       font-size: 5rem;
-      margin: 20px 0;
+      margin: 18px 0;
       font-weight: bold;
       color: #00796b;
+      font-variant-numeric: tabular-nums;
     }
 
-    button {
-      padding: 12px 24px;
-      font-size: 1.1rem;
-      margin: 10px;
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .action-btn {
+      padding: 12px 22px;
+      font-size: 1.05rem;
       border: none;
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.3s ease, transform 0.2s ease;
+      font-weight: 600;
+      transition: background 0.25s ease, transform 0.2s ease;
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
 
-    button:first-of-type {
+    .action-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .btn-start {
       background-color: #00796b;
       color: white;
     }
 
-    button:first-of-type:hover {
-      background-color: #004d40;
-      transform: scale(1.05);
+    .btn-pause {
+      background-color: #0288d1;
+      color: white;
     }
 
-    button:last-of-type {
+    .btn-reset {
       background-color: #ffc107;
       color: #333;
     }
 
-    button:last-of-type:hover {
-      background-color: #ffb300;
-      transform: scale(1.05);
+    #status-label {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: #546e7a;
     }
 
     @media (max-width: 480px) {
       h1 {
-        font-size: 2rem;
+        font-size: 1.9rem;
       }
       #timer {
         font-size: 4rem;
       }
-      button {
-        font-size: 1rem;
-        padding: 10px 20px;
+      .action-btn {
+        font-size: 0.95rem;
+        padding: 10px 18px;
       }
     }
   </style>
 </head>
 <body>
-  <h1>⏳ Pomodoro</h1>
-  <h2 id="timer">25:00</h2>
-  <div>
-    <button onclick="startPomodoro()">Começar</button>
-    <button onclick="resetPomodoro()">Resetar</button>
+  <h1>Pomodoro</h1>
+
+  <div class="modes" role="group" aria-label="Modos do temporizador">
+    <button class="mode-btn active" data-mode="focus" onclick="setMode('focus')">Foco (25m)</button>
+    <button class="mode-btn" data-mode="short" onclick="setMode('short')">Pausa Curta (5m)</button>
+    <button class="mode-btn" data-mode="long" onclick="setMode('long')">Pausa Longa (15m)</button>
   </div>
+
+  <h2 id="timer">25:00</h2>
+
+  <div class="actions">
+    <button class="action-btn btn-start" id="btn-start" onclick="startPomodoro()">Começar</button>
+    <button class="action-btn btn-pause" id="btn-pause" onclick="pausePomodoro()">Pausar</button>
+    <button class="action-btn btn-reset" onclick="resetPomodoro()">Resetar</button>
+  </div>
+
+  <p id="status-label">Modo: Foco · Pronto para iniciar</p>
 
   <script src="script.js"></script>
 </body>
