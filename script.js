@@ -4,9 +4,49 @@ const MODES = {
   long: { seconds: 15 * 60, label: 'Pausa Longa' },
 };
 
+const STORAGE_SESSIONS_KEY = 'pomodoro_sessions_v1';
+const STORAGE_THEME_KEY = 'pomodoro_theme_v1';
+
 let currentMode = 'focus';
 let tempo = MODES.focus.seconds;
 let intervalo = null;
+let completedSessions = loadSessions();
+
+function loadSessions() {
+  try {
+    const raw = localStorage.getItem(STORAGE_SESSIONS_KEY);
+    return raw ? Math.max(0, Number.parseInt(raw, 10) || 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveSessions(count) {
+  try {
+    localStorage.setItem(STORAGE_SESSIONS_KEY, String(count));
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.textContent = theme === 'dark' ? 'Modo Claro' : 'Modo Escuro';
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try {
+    localStorage.setItem(STORAGE_THEME_KEY, next);
+  } catch {
+    /* ignore storage errors */
+  }
+}
 
 function formatar(segundos) {
   const m = String(Math.floor(segundos / 60)).padStart(2, '0');
@@ -21,6 +61,11 @@ function atualizarTela(statusTexto) {
 
   if (statusTexto) {
     document.getElementById('status-label').textContent = statusTexto;
+  }
+
+  const sessionEl = document.getElementById('session-count');
+  if (sessionEl) {
+    sessionEl.textContent = `Sessões de foco concluídas: ${completedSessions}`;
   }
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
@@ -69,7 +114,11 @@ function startPomodoro() {
       clearInterval(intervalo);
       intervalo = null;
       playChime();
-      const nextMode = currentMode === 'focus' ? 'short' : 'focus';
+      if (currentMode === 'focus') {
+        completedSessions += 1;
+        saveSessions(completedSessions);
+      }
+      const nextMode = currentMode === 'focus' ? (completedSessions % 4 === 0 ? 'long' : 'short') : 'focus';
       notificar(
         currentMode === 'focus'
           ? 'Pomodoro finalizado! Hora de descansar.'
@@ -94,6 +143,12 @@ function resetPomodoro() {
   atualizarTela(`Modo: ${MODES[currentMode].label} · Pronto para iniciar`);
 }
 
+function resetSessions() {
+  completedSessions = 0;
+  saveSessions(0);
+  atualizarTela();
+}
+
 function notificar(msg) {
   if (!('Notification' in window)) return;
   if (Notification.permission === 'granted') {
@@ -107,4 +162,26 @@ function notificar(msg) {
   }
 }
 
+document.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (intervalo) pausePomodoro();
+    else startPomodoro();
+  } else if (e.key === 'r' || e.key === 'R') {
+    resetPomodoro();
+  } else if (e.key === '1') {
+    setMode('focus');
+  } else if (e.key === '2') {
+    setMode('short');
+  } else if (e.key === '3') {
+    setMode('long');
+  }
+});
+
+try {
+  applyTheme(localStorage.getItem(STORAGE_THEME_KEY) === 'dark' ? 'dark' : 'light');
+} catch {
+  applyTheme('light');
+}
 atualizarTela(`Modo: ${MODES[currentMode].label} · Pronto para iniciar`);
